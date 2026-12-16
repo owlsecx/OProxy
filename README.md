@@ -19,8 +19,7 @@ HTTP/SOCKS check · bulk · fetch free proxies · anonymity · GeoIP · speed ra
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY.** Use proxies only where you are permitted to, and
-> respect the terms of any source you fetch from.
+> ⚠️ **AUTHORISED USE ONLY** — Use proxies only where you are permitted to, and respect the terms of any source you fetch from. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -52,6 +51,13 @@ export the survivors — with a live dashboard so I can watch a big batch go.
 - **Multi-format export** — JSON / CSV / TXT
 - HTTP and SOCKS (via PySocks) support
 - Interactive menu TUI and a non-interactive CLI
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+ and `requests`
+- Optional (`pip install .[socks]`): `PySocks`
 
 ## 📥 Install
 
