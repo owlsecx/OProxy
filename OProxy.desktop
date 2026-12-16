@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OProxy
+GenericName=Proxy Intelligence Framework
+Comment=Proxy checker & intelligence — HTTP/SOCKS single & bulk check, fetch free proxies, anonymity detection, GeoIP, speed rating, filter/sort, multi-export
+Exec=x-terminal-emulator -e bash -c "OProxy; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=ORecon;
+Keywords=OProxy;owlsec;proxy;socks;http;anonymity;geoip;checker;
+StartupNotify=true

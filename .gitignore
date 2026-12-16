@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# OProxy output / config / caches
+*.json
+*.csv
+*.txt
+oproxy.ini
+geo_cache*
+
+# compiled binary
+OProxy
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
