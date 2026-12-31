@@ -1,6 +1,7 @@
 # ════════════════════════════════════════════════════════════════════════════════
 #  ENTRY POINT
 # ════════════════════════════════════════════════════════════════════════════════
+import os
 import signal
 import sys
 
@@ -16,10 +17,11 @@ def main():
     signal.signal(signal.SIGINT, handle_interrupt)
 
     args = parse_args()
-    apply_args(args)
-
+    if args.no_color or not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
+        C.disable()
     cfg = ConfigManager()
     cfg.load()
+    apply_args(args)
 
     if getattr(args, "sources", False):
         print(f"OProxy v{VERSION} — {len(PROXY_SOURCES)} built-in proxy sources:")
@@ -28,13 +30,13 @@ def main():
         sys.exit(0)
 
     # CLI mode (non-interactive)
-    if any([args.check, args.bulk, args.fetch]):
+    if any([args.check, args.bulk, args.fetch, args.compare]):
         cli_mode(args)
 
     # Interactive mode
     try:
         main_menu()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         print(c("\n\n  [!] Interrupted. Goodbye.\n", C.YELLOW))
         sys.exit(0)
     except Exception as e:

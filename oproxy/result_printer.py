@@ -63,7 +63,7 @@ def print_result_full(r):
         ("Type",        c(r.get("type","http").upper(), C.MAGENTA + C.BOLD)),
         ("Status",      c(status, status_clr + C.BOLD)),
         ("Latency",     c(f"{r.get('latency_ms')}ms", speed_color(r.get('latency_ms'))) if r.get("latency_ms") else c("—", C.DIM)),
-        ("Speed",       c(r.get("speed_label","—").title(), speed_color(r.get("latency_ms")))),
+        ("Speed",       c((r.get("speed_label") or "—").title(), speed_color(r.get("latency_ms")))),
         ("Anonymity",   c(r.get("anonymity","unknown").title(), anon_color(r.get("anonymity","unknown")) + C.BOLD)),
         ("Proxy IP",    c(r.get("proxy_ip","—"), C.CYAN)),
         ("Country",     c(f"{get_flag(r.get('country_code',''))} {r.get('country','—')}", C.CYAN)),

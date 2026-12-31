@@ -148,6 +148,7 @@ def module_fetch():
                       "latency_ms":None,"country_code":"","speed_label":""},
                      show_header=True)
 
+    gs.checking = True
     pbar  = ProgressBar(len(unique))
     start = time.time()
 
@@ -178,6 +179,7 @@ def module_fetch():
         gs._interrupt_flag = True
         print(c("\n\n  [!] Interrupted — saving partial results...", C.YELLOW))
 
+    gs.checking = False
     pbar.done()
     elapsed = round(time.time() - start, 2)
     alive   = [r for r in gs.bulk_results if r["status"] == "ALIVE"]

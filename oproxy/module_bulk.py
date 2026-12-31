@@ -83,6 +83,7 @@ def module_bulk():
                       "latency_ms":None,"country_code":"","speed_label":""},
                      show_header=True)
 
+    gs.checking = True
     pbar  = ProgressBar(len(proxies), label="Checking")
     start = time.time()
 
@@ -116,6 +117,7 @@ def module_bulk():
         gs._interrupt_flag = True
         print(c("\n\n  [!] Interrupted — saving partial results...", C.YELLOW))
 
+    gs.checking = False
     pbar.done()
     elapsed = round(time.time() - start, 2)
 

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from .compare import print_changes
+from .compare import compare_results
+from .compare import load_results
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import argparse
@@ -11,7 +14,7 @@ from .colour_design_system import C
 from .constants_config import AUTHOR, DEFAULT_THREADS, DEFAULT_TIMEOUT, MAX_THREADS, PROXY_SOURCES, TEST_URLS, VERSION, WEBSITE
 from .core_checker import check_proxy
 from .deps import requests
-from .export_engine import export_json, export_txt
+from .export_engine import export_html, export_json, export_txt
 from .global_state import check_lock, session_config
 from .proxy_parser import parse_proxy
 from .utilities import get_my_ip, get_stamp, output_path, random_ua
@@ -31,6 +34,9 @@ def parse_args():
     )
     parser.add_argument("--check",    metavar="PROXY",  help="Check a single proxy")
     parser.add_argument("--bulk",     metavar="FILE",   help="Bulk check from file")
+    parser.add_argument("--baseline", metavar="OLD.json", help="with --bulk: show what changed since these results")
+    parser.add_argument("--compare",  nargs=2, metavar=("OLD.json", "NEW.json"), help="Compare two saved result files")
+    parser.add_argument("--html",     action="store_true", help="with --bulk or --compare: write an HTML report, too")
     parser.add_argument("--fetch",    action="store_true", help="Fetch from all sources")
     parser.add_argument("--threads",  type=int,         help=f"Threads (default: {DEFAULT_THREADS})")
     parser.add_argument("--timeout",  type=int,         help=f"Timeout seconds (default: {DEFAULT_TIMEOUT})")
@@ -64,6 +70,24 @@ def apply_args(args):
 
 def cli_mode(args):
     """Non-interactive CLI mode."""
+    if args.compare:
+        try:
+            old, new = (load_results(p) for p in args.compare)
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}")
+            sys.exit(1)
+        changes = compare_results(old, new)
+        print_changes(changes)
+        if args.html:
+            export_html(new, session_config["output_dir"], "oproxy_compare", changes)
+        sys.exit(1 if gs.write_failed else 0)
+    baseline = None
+    if args.baseline:
+        try:
+            baseline = load_results(args.baseline)
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}")
+            sys.exit(1)
 
     gs.MY_IP = get_my_ip()
 
@@ -85,6 +109,9 @@ def cli_mode(args):
         with open(args.bulk, "r", encoding="utf-8", errors="ignore") as f:
             lines = [l.strip() for l in f if l.strip() and not l.startswith("#")]
         proxies = [p for p in [parse_proxy(l) for l in lines] if p]
+        if not proxies:
+            print(f"[ERROR] No valid proxy in {args.bulk}")
+            sys.exit(1)
         print(f"[*] Loaded {len(proxies)} proxies | Threads: {session_config['threads']}")
 
         gs.bulk_results = []
@@ -100,16 +127,27 @@ def cli_mode(args):
                     if r["status"] == "ALIVE": gs.live_stats["alive"] += 1
                     elif r["status"] == "TIMEOUT": gs.live_stats["timeout"] += 1
                     else: gs.live_stats["dead"] += 1
-                print(f"[{r['status']:<7}] {r['host']}:{r['port']} | {r.get('latency_ms','—')}ms | {r.get('country_code','?')}")
+                print(f"[{r['status']:<7}] {r['host']}:{r['port']} | {'—' if r.get('latency_ms') is None else str(r['latency_ms']) + 'ms'} | {r.get('country_code') or '?'}")
 
         with ThreadPoolExecutor(max_workers=session_config["threads"]) as ex:
+            gs.checking = True
             list(ex.map(worker, proxies))
+        gs.checking = False
+        if gs._interrupt_flag:
+            print("[!] Interrupted — saving partial results")
 
         directory = session_config["output_dir"]
         export_json(gs.bulk_results, directory, "oproxy_cli_bulk")
         export_txt(gs.bulk_results, directory, "oproxy_cli_bulk_working")
+        changes = None
+        if baseline is not None:
+            changes = compare_results(baseline, gs.bulk_results)
+            print("\nChanges since the earlier results")
+            print_changes(changes)
+        if args.html:
+            export_html(gs.bulk_results, directory, "oproxy_cli_bulk", changes)
         print(f"\n[✔] {gs.live_stats['alive']} alive / {gs.live_stats['total']} checked")
-        sys.exit(0)
+        sys.exit(1 if gs.write_failed else 0)
 
     if args.fetch:
         print(f"[*] Fetching from all {len(PROXY_SOURCES)} sources...")

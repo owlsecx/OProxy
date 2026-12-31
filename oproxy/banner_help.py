@@ -87,6 +87,7 @@ def show_help():
         ("[4] Filter & Sort",      "Advanced filter on saved JSON results"),
         ("[5] Statistics",         "View session stats and top countries"),
         ("[6] Settings",           "Configure threads, timeout, output dir"),
+        ("[7] Compare Results",    "What changed between two JSON files"),
         ("[H] Help",               "This help screen"),
         ("[0] Exit",               "Quit OProxy gracefully"),
     ]

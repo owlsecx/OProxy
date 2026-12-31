@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .module_compare import module_compare
 import sys
 import time
 
@@ -37,6 +38,7 @@ def main_menu():
             ("4", "Filter & Sort",       "Advanced filter on saved JSON results"),
             ("5", "Statistics",          "Session dashboard — countries · speed · type"),
             ("6", "Settings",            "Threads · timeout · output dir · toggles"),
+            ("7", "Compare Results",     "Two JSON files — died · new · slower"),
         ]
 
         for num, name, desc in menu_items:
@@ -67,6 +69,8 @@ def main_menu():
             module_stats(); pause()
         elif choice == "6":
             module_settings(); pause()
+        elif choice == "7":
+            module_compare(); pause()
         else:
             print(c("  [✘] Invalid option. Press H for help.", C.RED))
             time.sleep(1)

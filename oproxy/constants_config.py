@@ -7,7 +7,7 @@ import os
 # ═══════════════════════════════════════════════════════════════
 
 
-VERSION        = "1.0"
+VERSION        = "2.0.0"
 TOOL_NAME      = "OProxy"
 AUTHOR         = "khaled.s.haddad"
 WEBSITE        = "owlsec.org"
@@ -23,6 +23,9 @@ TEST_URLS = [
     "http://ip-api.com/json",
     "http://checkip.amazonaws.com",
 ]
+
+# these answer with the address they see; another --test-url may answer anything
+IP_URLS = tuple(TEST_URLS)
 
 ANONYMITY_HEADERS = [
     "Via", "X-Forwarded-For", "Forwarded-For", "X-Forwarded",

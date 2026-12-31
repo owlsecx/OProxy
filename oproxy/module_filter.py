@@ -84,7 +84,7 @@ def module_filter():
                 continue
         elif choice == "7":
             sl = input(c("  Speed label (blazing/fast/moderate/slow/crawling): ", C.CYAN)).strip().lower()
-            filtered = [p for p in proxies if p.get("speed_label","").lower() == sl]
+            filtered = [p for p in proxies if (p.get("speed_label") or "").lower() == sl]
         elif choice == "8":
             filtered = sorted([p for p in proxies if p.get("status")=="ALIVE" and p.get("latency_ms")],
                               key=lambda x: x["latency_ms"])

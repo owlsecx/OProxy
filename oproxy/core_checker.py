@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
+import ipaddress
 from datetime import datetime
 import time
 
 from .anonymity import detect_anonymity
 from .build_proxy_dict import build_requests_proxy
-from .constants_config import DEFAULT_TIMEOUT, TEST_URLS
+from .constants_config import DEFAULT_TIMEOUT, IP_URLS, TEST_URLS
 from .deps import requests
 from .geo_lookup import geo_lookup
 from .global_state import session_config
@@ -15,6 +17,20 @@ from . import global_state as gs
 # ═══════════════════════════════════════════════════════════════
 # CORE PROXY CHECKER
 # ═══════════════════════════════════════════════════════════════
+
+
+def exit_ip(text):
+    """The address a test page saw: JSON with origin/query/ip, or bare text."""
+    try:
+        doc = json.loads(text)
+        value = next((doc[k] for k in ("origin", "query", "ip") if doc.get(k)), "") if isinstance(doc, dict) else ""
+    except ValueError:
+        value = text
+    value = str(value).split(",")[0].strip()
+    try:
+        return str(ipaddress.ip_address(value))
+    except ValueError:
+        return ""
 
 
 def check_proxy(proxy_info, real_ip=None, detect_anon=True, timeout=None):
@@ -64,15 +80,17 @@ def check_proxy(proxy_info, real_ip=None, detect_anon=True, timeout=None):
             )
             elapsed = round((time.time() - start) * 1000)
 
+            proxy_ip = exit_ip(r.text) if r.status_code == 200 else ""
+            if r.status_code == 200 and not proxy_ip and TEST_URLS[0] in IP_URLS:
+                # a web server that shows its own page, no proxy
+                result["error"] = "no proxy: answered with a page of its own"
+                break
             if r.status_code == 200:
+                proxy_ip = proxy_ip or host
                 result["status"]      = "ALIVE"
                 result["latency_ms"]  = elapsed
                 result["speed_label"] = get_speed_label(elapsed)
 
-                try:
-                    proxy_ip = r.json().get("origin", host).split(",")[0].strip()
-                except Exception:
-                    proxy_ip = host
                 result["proxy_ip"] = proxy_ip
 
                 if session_config.get("auto_geo", True):
